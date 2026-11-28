@@ -1,3 +1,19 @@
+export type NewTuitionInput = {
+  title: string
+  subject: string
+  classLevel: string
+  mode: "Online" | "Offline"
+  location: string
+  monthlyFee: number
+  daysPerWeek: number
+  description: string
+  bannerImage: string
+  tutorName: string
+  tutorEmail: string
+  approvalStatus: "pending"
+  isActive: boolean
+}
+
 export type TuitionType = {
   _id: string
   title: string
