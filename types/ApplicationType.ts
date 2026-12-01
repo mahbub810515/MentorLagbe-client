@@ -7,7 +7,7 @@ export type ApplicationType = {
   subject?: string
   classLevel?: string
   bannerImage?: string
-  tutorName: string
+  tutorName?: string
   tutorEmail: string
   monthlyFee: number
   appliedAt: string

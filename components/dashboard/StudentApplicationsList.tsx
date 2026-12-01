@@ -56,7 +56,9 @@ export function StudentApplicationsList({
 }: {
   applications: ApplicationType[]
 }) {
-  const [items, setItems] = useState(applications)
+  const [items, setItems] = useState(
+    Array.isArray(applications) ? applications : []
+  )
 
   const handleCancel = (id: string) => {
     setItems((current) => current.filter((item) => item._id !== id))
@@ -114,6 +116,8 @@ function ApplicationRow({
 }) {
   const status = statusMeta[application.status]
   const isPending = application.status === "pending"
+  const tutorName =
+    application.tutorName?.trim() || application.tutorEmail.split("@")[0]
 
   return (
     <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,1.3fr)_110px_130px_120px_96px] items-center gap-4 border-b border-border/60 px-5 py-3 last:border-b-0 hover:bg-muted/30">
@@ -150,7 +154,7 @@ function ApplicationRow({
 
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-foreground">
-          {application.tutorName}
+          {tutorName}
         </p>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
           {application.tutorEmail}
