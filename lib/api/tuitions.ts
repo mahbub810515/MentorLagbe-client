@@ -17,3 +17,8 @@ export const getTuitionById = async (
   const result = await res.json()
   return result?.data ?? result
 }
+export const getMyTuitionByEmail=async(email:string):Promise<TuitionType[]>=>{  
+  const res = await fetch(`${BASE_URL}/tutor/tuitions?email=${encodeURIComponent(email)}`)  
+  const result:TuitionType[] = await res.json()  
+  return result;
+}

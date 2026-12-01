@@ -55,8 +55,8 @@ export const dashboardMenuItem = {
       icon: PlusCircle,
     },
     {
-      name: "My Tuition",
-      link: "/dashboard/tutor/my-tuition",
+      name: "My Tuitions",
+      link: "/dashboard/tutor/my-tuitions",
       icon: BookOpen,
     },
     {
@@ -95,9 +95,7 @@ export function DashboardSideBar() {
   const role =
     (session?.user?.role as keyof typeof dashboardMenuItem) || "student"
   const menuItems = dashboardMenuItem[role] ?? []
-  console.log("session:", session)
-  console.log("menuItems:", menuItems)
-
+  
   return (
     <Sidebar>
       <SidebarHeader />
