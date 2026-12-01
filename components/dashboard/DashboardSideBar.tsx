@@ -32,7 +32,7 @@ export const dashboardMenuItem = {
       icon: LayoutDashboard,
     },
     {
-      name: "Applications",
+      name: "My Applications",
       link: "/dashboard/student/applications",
       icon: FileText,
     },
@@ -95,7 +95,7 @@ export function DashboardSideBar() {
   const role =
     (session?.user?.role as keyof typeof dashboardMenuItem) || "student"
   const menuItems = dashboardMenuItem[role] ?? []
-  
+
   return (
     <Sidebar>
       <SidebarHeader />
