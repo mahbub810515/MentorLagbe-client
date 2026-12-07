@@ -23,6 +23,9 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { TuitionType } from "@/types/TutionType"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
+import SubmitApplicationButton from "./SubmitApplicationButton "
 
 const feeFormatter = new Intl.NumberFormat("en-US")
 const dateFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" })
@@ -43,9 +46,16 @@ function getInitials(name?: string) {
     .join("")
 }
 
-export default function TuitionDetails({ tuition }: { tuition: TuitionType }) {
+export default async function TuitionDetails({ tuition }: { tuition: TuitionType }) {
   const isOnline = tuition.mode === "Online"
   const postedAt = formatDate(tuition.createdAt)
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const user = session?.user || undefined;
+  if (!user) {
+    throw new Error("Please sign in to apply for this tuition.");
+  }
 
   const tutor = {
     name: tuition.tutor?.name ?? tuition.tutorName ?? "",
@@ -53,6 +63,7 @@ export default function TuitionDetails({ tuition }: { tuition: TuitionType }) {
     image: tuition.tutor?.image,
     plan: tuition.tutor?.plan,
   }
+
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -201,19 +212,26 @@ export default function TuitionDetails({ tuition }: { tuition: TuitionType }) {
               </p>
             </CardContent>
             <CardFooter>
-              <Button
-                nativeButton={false}
-                className="w-full"
-                render={<a href={`mailto:${tuition.tutorEmail}`} />}
-              >
-                <Mail />
-                Contact Tutor
-              </Button>
+              <SubmitApplicationButton
+                tuition={{
+                  _id: tuition._id,
+                  title: tuition.title,
+                  subject: tuition.subject,
+                  monthlyFee: tuition.monthlyFee,
+                }}
+                tutorEmail={tutor.email}
+                user={{
+                  name: user.name,
+                  email: user.email,
+                }}
+              />
+              Submit Application
+
             </CardFooter>
           </Card>
         </aside>
       </div>
-    </div>
+    </div >
   )
 }
 
