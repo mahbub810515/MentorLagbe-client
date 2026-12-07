@@ -1,5 +1,8 @@
 "use server"
 
+import { headers } from "next/headers"
+
+import { auth } from "@/lib/auth"
 import clientPromise from "@/lib/mongodb"
 import type {
   ApplicationStatus,
@@ -87,6 +90,51 @@ export async function updateApplicationStatus(
     return {
       success: false,
       message: "Something went wrong while updating the application",
+    }
+  }
+}
+
+export async function cancelApplication(
+  id: string
+): Promise<{ success: boolean; message?: string }> {
+  const requestHeaders = await headers()
+  const session = await auth.api.getSession({ headers: requestHeaders })
+
+  if (!session?.user) {
+    return {
+      success: false,
+      message: "Sign in required",
+    }
+  }
+
+  try {
+    const res = await fetch(
+      `${process.env.BETTER_AUTH_API_BASE_URL}/student/application/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          cookie: requestHeaders.get("cookie") ?? "",
+        },
+      }
+    )
+    const result = await res.json()
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: result.message || "Failed to cancel application",
+      }
+    }
+
+    return {
+      success: true,
+      message: result.message || "Application cancelled",
+    }
+  } catch (error) {
+    console.error("Cancel application error:", error)
+    return {
+      success: false,
+      message: "Something went wrong while cancelling the application",
     }
   }
 }

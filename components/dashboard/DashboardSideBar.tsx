@@ -33,7 +33,7 @@ export const dashboardMenuItem = {
     },
     {
       name: "My Applications",
-      link: "/dashboard/student/applications",
+      link: "/dashboard/student/my-applications",
       icon: FileText,
     },
     {

@@ -48,7 +48,8 @@ export const getMyApplicationByEmail = async (
   if (!email) return []
 
   const res = await fetch(
-    `${BASE_URL}/student/application?email=${encodeURIComponent(email)}`
+    `${BASE_URL}/student/application?email=${encodeURIComponent(email)}`,
+    { cache: "no-store" }
   )
   if (!res.ok) return []
 

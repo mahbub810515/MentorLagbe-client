@@ -3,8 +3,9 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
-import { BookOpen, Eye, Trash2 } from "lucide-react"
+import { BookOpen, Eye, Loader2, Trash2 } from "lucide-react"
 
+import { toast } from "@/components/ui/toast"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,6 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { cancelApplication } from "@/lib/actions/application"
 import { cn } from "@/lib/utils"
 import type {
   ApplicationStatus,
@@ -59,9 +61,47 @@ export function StudentApplicationsList({
   const [items, setItems] = useState(
     Array.isArray(applications) ? applications : []
   )
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
 
-  const handleCancel = (id: string) => {
+  const handleCancel = async (id: string) => {
+    if (!id || cancellingId) return
+
+    const application = items.find((item) => item._id === id)
+    const previousItems = items
+    setCancellingId(id)
     setItems((current) => current.filter((item) => item._id !== id))
+
+    try {
+      const result = await cancelApplication(id)
+
+      if (!result.success) {
+        setItems(previousItems)
+        toast.add({
+          title: "Cancel failed",
+          description: result.message ?? "Please try again.",
+          type: "error",
+        })
+        return
+      }
+
+      toast.add({
+        title: "Application cancelled",
+        description: application?.tuitionTitle
+          ? `Your application for "${application.tuitionTitle}" has been cancelled.`
+          : "Your application has been cancelled.",
+        type: "info",
+      })
+    } catch (error) {
+      console.error("Cancel application error:", error)
+      setItems(previousItems)
+      toast.add({
+        title: "Cancel failed",
+        description: "Something went wrong. Please try again.",
+        type: "error",
+      })
+    } finally {
+      setCancellingId(null)
+    }
   }
 
   return (
@@ -97,6 +137,7 @@ export function StudentApplicationsList({
               <ApplicationRow
                 key={application._id}
                 application={application}
+                isCancelling={cancellingId === application._id}
                 onCancel={handleCancel}
               />
             ))
@@ -109,9 +150,11 @@ export function StudentApplicationsList({
 
 function ApplicationRow({
   application,
+  isCancelling,
   onCancel,
 }: {
   application: ApplicationType
+  isCancelling: boolean
   onCancel: (id: string) => void
 }) {
   const status = statusMeta[application.status]
@@ -200,7 +243,7 @@ function ApplicationRow({
               )}
               title="Cancel application"
             >
-              <Trash2 />
+              {isCancelling ? <Loader2 className="animate-spin" /> : <Trash2 />}
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -217,7 +260,7 @@ function ApplicationRow({
                 <AlertDialogCancel>Keep application</AlertDialogCancel>
                 <AlertDialogCancel
                   variant="destructive"
-                  onClick={() => onCancel(application._id ?? "")}
+                  onClick={() => void onCancel(application._id ?? "")}
                 >
                   Cancel application
                 </AlertDialogCancel>
