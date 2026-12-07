@@ -1,7 +1,5 @@
-import React from "react"
+import { redirect } from "next/navigation"
 
-const ApplicationPage = () => {
-  return <div>ApplicationPage</div>
+export default function TutorApplicationsRedirectPage() {
+  redirect("/dashboard/tutor/applicants")
 }
-
-export default ApplicationPage

@@ -217,7 +217,7 @@ function ApplicationRow({
                 <AlertDialogCancel>Keep application</AlertDialogCancel>
                 <AlertDialogCancel
                   variant="destructive"
-                  onClick={() => onCancel(application._id)}
+                  onClick={() => onCancel(application._id ?? "")}
                 >
                   Cancel application
                 </AlertDialogCancel>

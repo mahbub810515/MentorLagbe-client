@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 
+export const maxDuration = 60
+
+const IMGBB_TIMEOUT_MS = 60_000
+
 type ImgBBResponse = {
   success?: boolean
   data?: { url?: string }
@@ -49,7 +53,7 @@ export async function POST(request: NextRequest) {
       {
         method: "POST",
         body: uploadData,
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(IMGBB_TIMEOUT_MS),
       }
     )
 
@@ -90,12 +94,13 @@ export async function POST(request: NextRequest) {
     console.error("ImgBB upload error:", error)
 
     const timedOut =
-      error instanceof DOMException && error.name === "TimeoutError"
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
 
     return NextResponse.json(
       {
         message: timedOut
-          ? "Image hosting timed out. Please try again."
+          ? "Image hosting timed out. Please try again with a smaller image."
           : "Something went wrong while uploading",
       },
       { status: 502 }

@@ -60,8 +60,8 @@ export const dashboardMenuItem = {
       icon: BookOpen,
     },
     {
-      name: "Applications",
-      link: "/dashboard/tutor/applications",
+      name: "Applicants",
+      link: "/dashboard/tutor/applicants",
       icon: ClipboardList,
     },
   ],
@@ -78,8 +78,8 @@ export const dashboardMenuItem = {
       icon: Users,
     },
     {
-      name: "Tuition",
-      link: "/dashboard/admin/tuition",
+      name: "Tuitions",
+      link: "/dashboard/admin/tuitions",
       icon: GraduationCap,
     },
     {

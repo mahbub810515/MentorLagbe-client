@@ -57,3 +57,20 @@ export const getMyApplicationByEmail = async (
 
   return Array.isArray(applications) ? applications : []
 }
+
+export const getTutorApplicationsByEmail = async (
+  email: string
+): Promise<ApplicationType[]> => {
+  if (!email) return []
+
+  const res = await fetch(
+    `${BASE_URL}/tutor/applications?email=${encodeURIComponent(email)}`,
+    { cache: "no-store" }
+  )
+  if (!res.ok) return []
+
+  const result = await res.json()
+  const applications = result?.data ?? result?.applications ?? result
+
+  return Array.isArray(applications) ? applications : []
+}

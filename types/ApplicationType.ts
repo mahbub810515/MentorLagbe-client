@@ -1,17 +1,20 @@
 export type ApplicationStatus = "pending" | "accepted" | "rejected"
 
 export type ApplicationType = {
- _id?: string;
-  tuitionId: string;
-  tuitionTitle: string;
-  subject: string;
-  monthlyFee: number;
-  tutorEmail: string;
-  studentName: string;
-  studentEmail: string;
-  studentPhone?: string;
-  preferredSchedule: string;
-  studentNote?: string;
-  status: "pending" | "accepted" | "rejected";
-  appliedAt: string;
+  _id?: string
+  tuitionId: string
+  tuitionTitle: string
+  subject: string
+  classLevel?: string
+  bannerImage?: string
+  monthlyFee: number
+  tutorName?: string
+  tutorEmail: string
+  studentName: string
+  studentEmail: string
+  studentPhone?: string
+  preferredSchedule: string
+  studentNote?: string
+  status: ApplicationStatus
+  appliedAt: string
 }

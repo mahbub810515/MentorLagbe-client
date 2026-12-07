@@ -1,8 +1,10 @@
 "use server"
 
 import clientPromise from "@/lib/mongodb"
-import { ApplicationType } from "@/types/ApplicationType"
-
+import type {
+  ApplicationStatus,
+  ApplicationType,
+} from "@/types/ApplicationType"
 
 const DB_NAME = "mentorlagbe"
 const APPLICATION_COLLECTION = "application"
@@ -18,33 +20,73 @@ export async function getStudentApplicationCount(studentEmail: string) {
   return collection.countDocuments({ studentEmail })
 }
 
-export async function createApplication(_data: ApplicationType): Promise<{ success: boolean; message?: string }> {
-
- try{
-   const res = await fetch(`${process.env.BETTER_AUTH_API_BASE_URL}/student/application`, {
-    method: "POST",
-    headers: {
-      "Content-type": "application/json"
-    },
-    body: JSON.stringify(_data),
-  })
-  const result = await res.json()
-  if (!res.ok) {
+export async function createApplication(
+  _data: ApplicationType
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await fetch(
+      `${process.env.BETTER_AUTH_API_BASE_URL}/student/application`,
+      {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(_data),
+      }
+    )
+    const result = await res.json()
+    if (!res.ok) {
+      return {
+        success: false,
+        message: result.message || "failed to Submit Application",
+      }
+    }
+    return {
+      success: true,
+      message: result.message || "Application submited successfully",
+    }
+  } catch (error) {
+    console.error("the error :", error)
     return {
       success: false,
-      message: result.message || "failed to Submit Application",
+      message: "something went wrong to create Application",
     }
   }
-  return {
-    success: true,
-    message: result.message || "Application submited successfully",
-  }
- }catch(error){
-  console.error("the error :",error);
-  return {
+}
+
+export async function updateApplicationStatus(
+  id: string,
+  status: ApplicationStatus
+): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await fetch(
+      `${process.env.BETTER_AUTH_API_BASE_URL}/tutor/applications/${id}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      }
+    )
+    const result = await res.json()
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message: result.message || "Failed to update application status",
+      }
+    }
+
+    return {
+      success: true,
+      message: result.message || "Application status updated",
+    }
+  } catch (error) {
+    console.error("the error :", error)
+    return {
       success: false,
-      message:"something went wrong to create Application",
+      message: "Something went wrong while updating the application",
     }
- }
-  
+  }
 }

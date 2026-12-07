@@ -20,13 +20,18 @@ export const auth = betterAuth({
         defaultValue: "free",
         input: true,
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
   //...other options
   emailAndPassword: {
     enabled: true,
   },
- 
+
   database: mongodbAdapter(db, {
     client,
   }),

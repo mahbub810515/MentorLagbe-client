@@ -9,7 +9,15 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react"
-import { Eye, EyeOff, GraduationCap, Lock, Mail, User } from "lucide-react"
+import {
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from "lucide-react"
 
 import { GoogleButton } from "@/components/auth/google-button"
 import { ProfileImageField } from "@/components/auth/profile-image-field"
@@ -45,6 +53,7 @@ type Plan = "free" | "pro"
 type FormValues = {
   name: string
   email: string
+  phone: string
   password: string
   confirmPassword: string
   image: File | null
@@ -74,6 +83,7 @@ type OptionCardProps = {
 const initialValues: FormValues = {
   name: "",
   email: "",
+  phone: "",
   password: "",
   confirmPassword: "",
   image: null,
@@ -131,6 +141,10 @@ const validate = (values: FormValues): FormErrors => {
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
     errors.email = "Enter a valid email address"
+  }
+
+  if (values.phone.trim() && !/^\+?[\d\s()-]{6,}$/.test(values.phone.trim())) {
+    errors.phone = "Enter a valid phone number"
   }
 
   if (values.password.length < 8) {
@@ -294,6 +308,7 @@ export function SignUpForm() {
       const { data, error } = await authClient.signUp.email({
         name: values.name.trim() as string,
         email: values.email.trim().toLowerCase() as string,
+        phone: values.phone.trim() || undefined,
         password: values.password as string,
         image: imageUrl as string,
         role: values.role,
@@ -381,6 +396,19 @@ export function SignUpForm() {
               error={errors.email}
               value={values.email}
               onChange={(event) => updateField("email", event.target.value)}
+            />
+
+            <InputField
+              id="phone"
+              label="Phone number (optional)"
+              name="phone"
+              type="tel"
+              placeholder="e.g. +880 1712 345678"
+              autoComplete="tel"
+              icon={<Phone className="size-4" />}
+              error={errors.phone}
+              value={values.phone}
+              onChange={(event) => updateField("phone", event.target.value)}
             />
 
             <InputField
