@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 
+type ImgBBResponse = {
+  success?: boolean
+  data?: { url?: string }
+  error?: { message?: string }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const apiKey = process.env.IMGBB_API_KEY
@@ -43,15 +49,36 @@ export async function POST(request: NextRequest) {
       {
         method: "POST",
         body: uploadData,
+        signal: AbortSignal.timeout(30_000),
       }
     )
 
-    const result = await response.json()
+    const body = await response.text()
+    let result: ImgBBResponse | null = null
 
-    if (!response.ok || !result.success) {
+    try {
+      result = JSON.parse(body) as ImgBBResponse
+    } catch {
+      result = null
+    }
+
+    if (!response.ok || !result?.success) {
+      const upstreamUnavailable = result === null && response.status >= 500
+
       return NextResponse.json(
-        { message: result.error?.message || "Image upload failed" },
-        { status: 400 }
+        {
+          message: upstreamUnavailable
+            ? "Image hosting (ImgBB) is temporarily unavailable. Please try again later."
+            : result?.error?.message || "Image upload failed",
+        },
+        { status: upstreamUnavailable ? 502 : 400 }
+      )
+    }
+
+    if (!result.data?.url) {
+      return NextResponse.json(
+        { message: "Image upload failed" },
+        { status: 502 }
       )
     }
 
@@ -62,9 +89,16 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("ImgBB upload error:", error)
 
+    const timedOut =
+      error instanceof DOMException && error.name === "TimeoutError"
+
     return NextResponse.json(
-      { message: "Something went wrong while uploading" },
-      { status: 500 }
+      {
+        message: timedOut
+          ? "Image hosting timed out. Please try again."
+          : "Something went wrong while uploading",
+      },
+      { status: 502 }
     )
   }
 }

@@ -26,7 +26,6 @@ const feeFormatter = new Intl.NumberFormat("en-US")
 
 export default function TuitionCard({ tuition }: { tuition: TuitionType }) {
   const isOnline = tuition.mode === "Online"
-
   return (
     <Card className="h-full transition-shadow hover:shadow-md">
       <CardHeader>

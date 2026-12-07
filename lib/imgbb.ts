@@ -1,3 +1,8 @@
+type UploadResponse = {
+  message?: string
+  imageUrl?: string
+}
+
 export async function uploadToImgBB(file: File): Promise<string> {
   const formData = new FormData()
 
@@ -8,10 +13,17 @@ export async function uploadToImgBB(file: File): Promise<string> {
     body: formData,
   })
 
-  const result = await response.json()
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json")
+  const result: UploadResponse | null = isJson ? await response.json() : null
 
   if (!response.ok) {
-    throw new Error(result.message || "Image upload failed")
+    throw new Error(result?.message || "Image upload failed")
+  }
+
+  if (!result?.imageUrl) {
+    throw new Error("Image upload failed")
   }
 
   return result.imageUrl

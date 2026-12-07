@@ -38,7 +38,8 @@ export default async function TuitionsPage({
     rawMode === "Online" || rawMode === "Offline" ? rawMode : undefined
 
   const allTuitions = (await getTuitionData()).filter(
-    (tuition) => tuition.approvalStatus === "approved" && tuition.isActive
+    (tuition: TuitionType) =>
+      tuition.approvalStatus === "approved" && tuition.isActive
   )
 
   const tuitions = allTuitions.filter((tuition) => {

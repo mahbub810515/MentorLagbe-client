@@ -3,21 +3,36 @@ import type { TuitionType } from "@/types/TutionType"
 
 const BASE_URL = process.env.BETTER_AUTH_API_BASE_URL
 
-export const getTuitionData = async () => {
+export const getTuitionData = async (): Promise<TuitionType[]> => {
   const res = await fetch(`${BASE_URL}/tutor/tuitions`)
-  const tuitions: TuitionType[] = await res.json()
-  return tuitions
+  const tuitionsData = await res.json()
+  return Array.isArray(tuitionsData) ? tuitionsData : []
 }
 
 export const getTuitionById = async (
   id: string
 ): Promise<TuitionType | null> => {
-  const res = await fetch(`${BASE_URL}/tutor/tuitions/${id}`)
-  if (!res.ok) return null
+  try {
+    const res = await fetch(`${BASE_URL}/tutor/tuitions/${id}`, {
+      cache: "no-store",
+    })
 
-  const result = await res.json()
-  return result?.data ?? result
+    if (!res.ok) {
+      console.error("API error:", res.status)
+      return null
+    }
+
+    const result = await res.json()
+
+    console.log("Tuition data:", result.data)
+
+    return result.data ?? null
+  } catch (error) {
+    console.error("Error fetching tuition:", error)
+    return null
+  }
 }
+
 export const getMyTuitionByEmail = async (
   email: string
 ): Promise<TuitionType[]> => {
@@ -32,7 +47,9 @@ export const getMyApplicationByEmail = async (
 ): Promise<ApplicationType[]> => {
   if (!email) return []
 
-  const res = await fetch(`${BASE_URL}/student/application?email=${encodeURIComponent(email)}`)
+  const res = await fetch(
+    `${BASE_URL}/student/application?email=${encodeURIComponent(email)}`
+  )
   if (!res.ok) return []
 
   const result = await res.json()
